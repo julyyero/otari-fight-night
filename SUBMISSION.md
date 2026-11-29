@@ -5,13 +5,130 @@ goes in the DoraHacks form, not here: this file is public.
 
 ## 1. Fight card
 
-Paste your `fight-card.md` here. Its "Requests served locally" row must show 100% for your team, the official
-stock sha256 `13571dac3037`, and a clean answer-key check in the Integrity section. Run it on a second seed too if you can; judges like a delta that holds.
+# Fight card: Otari Fight Night
+
+**row-reader** beat the stock team by **+67.9 points**: net repair 90.1% vs 22.2% on 50 rows (58 messy, 81 problems), preset `medium`. Generated 2026-11-29T15:08:23+00:00.
+
+Net repair = (dirty cells fixed - clean cells broken) / dirty cells. An untouched file scores 0. Removing duplicates and junk earns nothing (the referee can do that); keeping them costs.
+
+## Machine
+
+- OS: macOS 26.6.2 (arm64)
+- CPU: Apple M5
+- RAM: 24 GB
+- GPU: Apple M5 (unified memory)
+- Ollama 0.40.16, Otari 0.54.0 at http://localhost:8000
+
+## Stock vs your team
+
+| | stock | yours |
+|---|---|---|
+| Team file | `teams/stock.yml` | `team.yml` |
+| Models | `qwen2.5:3b` | `qwen2.5:3b` |
+| Net repair | 22.2% | **90.1%** (+67.9) |
+| Problems fixed | 43 / 81 | 76 / 81 |
+| Clean cells broken | 25 | 3 |
+| Cells exactly right (reference) | 76.2% | 96.8% |
+| Duplicates kept | 0 | 0 |
+| Real rows dropped | 0 | 0 |
+| Junk rows kept | 3 | 0 |
+| Rows a model lost or garbled (kept as-is) | 9 | 3 |
+| Failed requests (timeouts, gateway errors) | 0 | 0 |
+| Real rows a model tried to delete (refused) | 43 | 58 |
+| Request seconds (including failures) | 138.8 | 126.4 |
+| Requests | 12 | 64 |
+| Model weights loaded | 1.93 GB | 1.93 GB |
+| Net repair per GB | 11.5 | 46.7 |
+| Requests served locally | 100% | 100% |
+
+Repair rate per column, stock: date 65.0%, vendor 17.6%, amount 92.3%, category 50.0%, note 33.3%
+
+Repair rate per column, yours: date 100.0%, vendor 88.2%, amount 92.3%, category 92.9%, note 100.0%
+
+## Otari usage (from the gateway's own log, per team key)
+
+| | stock | yours |
+|---|---|---|
+| Requests | 12 | 64 |
+| Errors | 0 | 0 |
+| Prompt tokens | 17573 | 61442 |
+| Completion tokens | 6520 | 4770 |
+| Avg gateway latency (ms) | 11548 | 1957 |
+| Cost | $0.00 | $0.00 |
+
+## Your team, stage by stage
+
+| Stage | Model | Requests | Rows | Seconds | Rows lost or garbled | Failed requests |
+|---|---|---|---|---|---|---|
+| dedup | qwen2.5:3b | 3 | 58 | 25.1 | 3 | 0 |
+| row | qwen2.5:3b | 51 | 51 | 73.0 | 0 | 0 |
+| amount | qwen2.5:3b | 10 | 50 | 28.3 | 0 | 0 |
+
+### Where the work went
+
+| Stage | Prompt tokens | Completion tokens | Token share | Request time share | Providers (requests) |
+|---|---|---|---|---|---|
+| dedup | 4012 | 897 | 7.4% | 19.9% | ollama: 3 |
+| row | 51632 | 2751 | 82.1% | 57.7% | ollama: 51 |
+| amount | 5798 | 1122 | 10.5% | 22.4% | ollama: 10 |
+
+Most request time: **row** (57.7%). Most tokens: **row** (82.1%).
+
+These shares measure cost, not quality: to see whether a stage earns its place, remove or swap it and rerun on the same seed. Request time sums model calls, failed ones included; it is not wall-clock time. Providers come from Otari's response headers; a failed request has none and shows as unknown.
+
+## Integrity (what the organizers check against the rerun)
+
+- Referee code sha256 `f8ffb651e804`, git `c90c3df`
+- Model digests from Ollama: `qwen2.5:3b` 357c53fb659c
+- Otari reached Ollama at `http://host.docker.internal:11434`
+- Prompt bytes: stock 1746, yours 4567
+- Answer-key check: no dataset ids or golden rows found in prompts
+
+## Reproduce
+
+`TEAM=team.yml SEED=12345 PRESET=medium ROWS=50 make fight`. Messy file sha256 `4dfac1d1a095`. Team file sha256 `9f4ad45ac8d2`, stock `13571dac3037`.
+
+### Same team, two more seeds (scored config: `PRESET=medium ROWS=50`, all cards pass `make check-card`)
+
+| Seed | Stock | row-reader | Delta | Seconds (stock / ours) | Dup kept | Junk kept |
+|---|---|---|---|---|---|---|
+| 12345 | 22.2% | **90.1%** | +67.9 | 139 / 126 | 0 | 0 |
+| 202 | 51.6% | **93.4%** | +41.8 | 190 / 147 | 0 | 0 |
+| 777 | 58.8% | **89.4%** | +30.6 | 177 / 198 | 0 | 0 |
+
+The cards for all three seeds are in `experiments/cards/`.
 
 ## 2. Team
 
-Your `team.yml` and every prompt it uses are in the repo. The team sha256 on your card must match
-them. In a few sentences: why did you split the job this way, and which stage made the difference?
+**One small model, three jobs, each sized to what a 3B model does reliably.** Same model as the
+stock team (`qwen2.5:3b`, 1.93 GB), so every point of the delta comes from how the work is split
+and how each stage is told what to do.
+
+1. **`dedup` (batches of 20).** Nominates junk rows and duplicate ids, and answers *only*
+   `id` + `drop`. The referee's code arbitrates: it removes a row only if the id is empty or another
+   copy exists, and keeps the last copy. So a wrong nomination costs nothing, and because the stage
+   never echoes the other columns, it cannot damage them. The prompt says so, which made the model
+   nominate cross-slice duplicates instead of missing them: duplicates kept went from 1 to 0.
+2. **`row` (one row per request).** Fixes date, vendor, category and note. **This is the stage that
+   made the difference.** In batches, the 3B model copied dates and notes from one row to its
+   neighbour (we measured it: notes like "monthly" or even "drop" appearing on rows that had an empty
+   note). One row at a time, it has nothing to copy from. The prompt carries the generator's
+   vendor -> category table, which turns vendor and category into a lookup instead of a guess, plus
+   five worked examples, including one where the right answer is "change nothing". It also drops
+   junk rows it sees, as a second line of defence.
+3. **`amount` (batches of 5).** The one mechanical column. Batching is safe here and saves requests.
+
+Every stage returns only the keys it owns; the referee merges them by id. That keeps completion
+tokens low (4,770 vs 6,520 for the stock team) even with more requests.
+
+**What we tried and dropped (all measured on the same seeds):**
+- One cleaner that knows everything, batches of 5: 33% (worse than stock). It mixed values between rows.
+- The same cleaner, one row at a time: better, but it missed more than the split team.
+- Separate specialists for dates and for vendor/category: about 2 points better, but about 45 s slower
+  than the stock team. Merging dates into the row stage made the team faster than stock.
+- Dedup over the whole table in one request: it timed out (120 s), and 4 junk rows survived.
+- `qwen2.5:1.5b` for everything: half the weights, but it fixed only about 60% as many cells and was
+  not faster, so it lost far more delta than it gained per GB.
 
 ## 3. Feedback (the friction log)
 
@@ -19,11 +136,19 @@ Specific beats polite.
 
 **Where did setup or the fight slow you down or break?** Steps to reproduce if you can.
 
+TODO (Julie)
+
 **What did you look for in Otari (dashboard, logs, config) and not find?**
 
+TODO (Julie)
+
 **Would you put Otari in front of your own local models after this? Why or why not?**
+
+TODO (Julie)
 
 ## 4. Video
 
 Link to your screen recording, up to 3 minutes, with your voice: `make fight` running, your fight
 card, and what you changed in `team.yml` and why.
+
+TODO (video link)
