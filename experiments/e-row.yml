@@ -1,0 +1,19 @@
+# E: nominate removals, then one row-at-a-time reader for the columns that need judgement
+# (date, vendor, category, note) and one batched pass for the mechanical one (amount).
+name: row-reader
+stages:
+  - name: dedup
+    type: map
+    model: qwen2.5:3b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: row
+    type: map
+    model: qwen2.5:3b
+    batch: 1
+    prompt: ../prompts/col-row.md
+  - name: amount
+    type: map
+    model: qwen2.5:3b
+    batch: 5
+    prompt: ../prompts/col-amount.md

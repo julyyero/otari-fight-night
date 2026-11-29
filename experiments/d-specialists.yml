@@ -1,0 +1,25 @@
+# D: nominate removals in small slices, then three specialists. Rows go one at a time where
+# the model must read the row itself (dates; vendor, category and note), and in batches of
+# five where the rule is mechanical (amount).
+name: specialists-d
+stages:
+  - name: dedup
+    type: map
+    model: qwen2.5:3b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dates
+    type: map
+    model: qwen2.5:3b
+    batch: 1
+    prompt: prompts/col-date.md
+  - name: vendor
+    type: map
+    model: qwen2.5:3b
+    batch: 1
+    prompt: prompts/col-vendor.md
+  - name: amount
+    type: map
+    model: qwen2.5:3b
+    batch: 5
+    prompt: ../prompts/col-amount.md

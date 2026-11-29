@@ -1,0 +1,24 @@
+# B: nominate removals over the whole table, then one specialist per column family,
+# each answering only the columns it owns.
+name: specialists-c
+stages:
+  - name: dedup
+    type: map
+    model: qwen2.5:3b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dates
+    type: map
+    model: qwen2.5:3b
+    batch: 1
+    prompt: prompts/col-date.md
+  - name: vendor
+    type: map
+    model: qwen2.5:3b
+    batch: 1
+    prompt: prompts/col-vendor.md
+  - name: amount
+    type: map
+    model: qwen2.5:3b
+    batch: 5
+    prompt: ../prompts/col-amount.md

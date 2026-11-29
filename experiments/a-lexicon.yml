@@ -1,0 +1,14 @@
+# A: dictionary-first. One cleaner that knows the full vocabulary, then one pass over the
+# whole table to catch duplicates that landed in different batches.
+name: lexicon
+stages:
+  - name: clean
+    type: map
+    model: qwen2.5:3b
+    batch: 5
+    prompt: prompts/lexicon.md
+  - name: dedup
+    type: map
+    model: qwen2.5:3b
+    batch: 100
+    prompt: ../prompts/dedup.md
