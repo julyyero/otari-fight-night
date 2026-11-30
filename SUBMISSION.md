@@ -136,15 +136,34 @@ Specific beats polite.
 
 **Where did setup or the fight slow you down or break?** Steps to reproduce if you can.
 
-TODO (Julie)
+Several small things slowed me down, mostly Docker at first.
+
+- **Kit folder on the Desktop.** On macOS, Docker refused to read the config from the Desktop folder:
+  `mkdir /host_mnt/Users/.../Desktop: operation not permitted`. To reproduce: clone the kit into
+  `~/Desktop` and run `make fight`. Moving the folder out of the Desktop fixed it. The README does not
+  mention it; one line about it would save people time.
+- **A Docker update stopped a fight.** The update restarted Docker during a fight, and the fight
+  ended with `Otari did not answer within 60s`. I had to run the whole fight again, which cost time
+  for nothing.
+- **Same team, same file, different scores.** On the same seed, the same team scored 95% and then
+  86%. So it is hard to know whether a change really helps without running it several times. A
+  `make fight` option that runs N times and reports the average would help a lot.
+- **The 120 s request limit cannot be changed.** A big batch (64 rows in one request) went over
+  120 s and lost those rows. I had to use smaller batches. It would help if `team.yml` could set
+  this limit, or if the fight card said clearly which requests timed out.
 
 **What did you look for in Otari (dashboard, logs, config) and not find?**
 
-TODO (Julie)
+The model's raw answers. The fight log (`fight-log.jsonl`) shows times and tokens, but not what the
+model actually replied for each row. So when I wanted to understand an error, I had to send the
+same requests again by hand, outside the fight, to see what the model wrote. An option to save the
+raw replies in the log would make debugging much faster.
 
 **Would you put Otari in front of your own local models after this? Why or why not?**
 
-TODO (Julie)
+Yes, I think so. It is one more tool in my toolbox: one address for all my local models, and I can
+see the requests per key. It still has a few small issues (Docker on top of Ollama, and no raw
+replies for debugging), but I think it can be useful.
 
 ## 4. Video
 
