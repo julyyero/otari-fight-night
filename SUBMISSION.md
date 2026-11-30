@@ -1,5 +1,8 @@
 # Submission
 
+Fill this in, commit it to your public repo, and link the repo on DoraHacks. Your email address
+goes in the DoraHacks form, not here: this file is public.
+
 ## 1. Fight card
 
 # Fight card: Otari Fight Night
@@ -129,7 +132,9 @@ tokens low (4,770 vs 6,520 for the stock team) even with more requests.
 
 ## 3. Feedback (the friction log)
 
-**Where did setup or the fight slow you down or break?**
+Specific beats polite.
+
+**Where did setup or the fight slow you down or break?** Steps to reproduce if you can.
 
 Several small things slowed me down, mostly Docker at first.
 
@@ -162,5 +167,5 @@ replies for debugging), but I think it can be useful.
 
 ## 4. Video
 
-Screen recording (under 3 minutes, my voice): `make fight` running, the fight card, and what I
-changed in `team.yml` and why.
+Link to your screen recording, up to 3 minutes, with your voice: `make fight` running, your fight
+card, and what you changed in `team.yml` and why.
