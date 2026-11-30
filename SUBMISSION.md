@@ -1,8 +1,5 @@
 # Submission
 
-Fill this in, commit it to your public repo, and link the repo on DoraHacks. Your email address
-goes in the DoraHacks form, not here: this file is public.
-
 ## 1. Fight card
 
 # Fight card: Otari Fight Night
@@ -111,7 +108,7 @@ and how each stage is told what to do.
    nominate cross-slice duplicates instead of missing them: duplicates kept went from 1 to 0.
 2. **`row` (one row per request).** Fixes date, vendor, category and note. **This is the stage that
    made the difference.** In batches, the 3B model copied dates and notes from one row to its
-   neighbour (we measured it: notes like "monthly" or even "drop" appearing on rows that had an empty
+   neighbour (I measured it: notes like "monthly" or even "drop" appearing on rows that had an empty
    note). One row at a time, it has nothing to copy from. The prompt carries the generator's
    vendor -> category table, which turns vendor and category into a lookup instead of a guess, plus
    five worked examples, including one where the right answer is "change nothing". It also drops
@@ -121,7 +118,7 @@ and how each stage is told what to do.
 Every stage returns only the keys it owns; the referee merges them by id. That keeps completion
 tokens low (4,770 vs 6,520 for the stock team) even with more requests.
 
-**What we tried and dropped (all measured on the same seeds):**
+**What I tried and dropped (all measured on the same seeds):**
 - One cleaner that knows everything, batches of 5: 33% (worse than stock). It mixed values between rows.
 - The same cleaner, one row at a time: better, but it missed more than the split team.
 - Separate specialists for dates and for vendor/category: about 2 points better, but about 45 s slower
@@ -132,9 +129,7 @@ tokens low (4,770 vs 6,520 for the stock team) even with more requests.
 
 ## 3. Feedback (the friction log)
 
-Specific beats polite.
-
-**Where did setup or the fight slow you down or break?** Steps to reproduce if you can.
+**Where did setup or the fight slow you down or break?**
 
 Several small things slowed me down, mostly Docker at first.
 
@@ -167,7 +162,5 @@ replies for debugging), but I think it can be useful.
 
 ## 4. Video
 
-Link to your screen recording, up to 3 minutes, with your voice: `make fight` running, your fight
-card, and what you changed in `team.yml` and why.
-
-TODO (video link)
+Screen recording (under 3 minutes, my voice): `make fight` running, the fight card, and what I
+changed in `team.yml` and why.
