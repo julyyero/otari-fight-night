@@ -169,3 +169,5 @@ replies for debugging), but I think it can be useful.
 
 Link to your screen recording, up to 3 minutes, with your voice: `make fight` running, your fight
 card, and what you changed in `team.yml` and why.
+
+https://youtu.be/u-W-OsprWaw
