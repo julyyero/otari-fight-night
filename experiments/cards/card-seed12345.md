@@ -1,6 +1,6 @@
 # Fight card: Otari Fight Night
 
-**row-reader** beat the stock team by **+67.9 points**: net repair 90.1% vs 22.2% on 50 rows (58 messy, 81 problems), preset `medium`. Generated 2026-11-29T15:08:23+00:00.
+**row-reader** beat the stock team by **+69.1 points**: net repair 90.1% vs 21.0% on 50 rows (58 messy, 81 problems), preset `medium`. Generated 2026-11-30T09:28:18+00:00.
 
 Net repair = (dirty cells fixed - clean cells broken) / dirty cells. An untouched file scores 0. Removing duplicates and junk earns nothing (the referee can do that); keeping them costs.
 
@@ -18,23 +18,23 @@ Net repair = (dirty cells fixed - clean cells broken) / dirty cells. An untouche
 |---|---|---|
 | Team file | `teams/stock.yml` | `team.yml` |
 | Models | `qwen2.5:3b` | `qwen2.5:3b` |
-| Net repair | 22.2% | **90.1%** (+67.9) |
-| Problems fixed | 43 / 81 | 76 / 81 |
+| Net repair | 21.0% | **90.1%** (+69.1) |
+| Problems fixed | 42 / 81 | 76 / 81 |
 | Clean cells broken | 25 | 3 |
-| Cells exactly right (reference) | 76.2% | 96.8% |
+| Cells exactly right (reference) | 75.8% | 96.8% |
 | Duplicates kept | 0 | 0 |
 | Real rows dropped | 0 | 0 |
 | Junk rows kept | 3 | 0 |
-| Rows a model lost or garbled (kept as-is) | 9 | 3 |
+| Rows a model lost or garbled (kept as-is) | 11 | 5 |
 | Failed requests (timeouts, gateway errors) | 0 | 0 |
-| Real rows a model tried to delete (refused) | 43 | 58 |
-| Request seconds (including failures) | 138.8 | 126.4 |
-| Requests | 12 | 64 |
+| Real rows a model tried to delete (refused) | 42 | 55 |
+| Request seconds (including failures) | 116.5 | 95.3 |
+| Requests | 12 | 63 |
 | Model weights loaded | 1.93 GB | 1.93 GB |
-| Net repair per GB | 11.5 | 46.7 |
+| Net repair per GB | 10.9 | 46.7 |
 | Requests served locally | 100% | 100% |
 
-Repair rate per column, stock: date 65.0%, vendor 17.6%, amount 92.3%, category 50.0%, note 33.3%
+Repair rate per column, stock: date 65.0%, vendor 17.6%, amount 92.3%, category 46.4%, note 33.3%
 
 Repair rate per column, yours: date 100.0%, vendor 88.2%, amount 92.3%, category 92.9%, note 100.0%
 
@@ -42,30 +42,30 @@ Repair rate per column, yours: date 100.0%, vendor 88.2%, amount 92.3%, category
 
 | | stock | yours |
 |---|---|---|
-| Requests | 12 | 64 |
+| Requests | 12 | 63 |
 | Errors | 0 | 0 |
-| Prompt tokens | 17573 | 61442 |
-| Completion tokens | 6520 | 4770 |
-| Avg gateway latency (ms) | 11548 | 1957 |
+| Prompt tokens | 17572 | 60461 |
+| Completion tokens | 6387 | 4725 |
+| Avg gateway latency (ms) | 9687 | 1494 |
 | Cost | $0.00 | $0.00 |
 
 ## Your team, stage by stage
 
 | Stage | Model | Requests | Rows | Seconds | Rows lost or garbled | Failed requests |
 |---|---|---|---|---|---|---|
-| dedup | qwen2.5:3b | 3 | 58 | 25.1 | 3 | 0 |
-| row | qwen2.5:3b | 51 | 51 | 73.0 | 0 | 0 |
-| amount | qwen2.5:3b | 10 | 50 | 28.3 | 0 | 0 |
+| dedup | qwen2.5:3b | 3 | 58 | 17.9 | 5 | 0 |
+| row | qwen2.5:3b | 50 | 50 | 54.6 | 0 | 0 |
+| amount | qwen2.5:3b | 10 | 50 | 22.8 | 0 | 0 |
 
 ### Where the work went
 
 | Stage | Prompt tokens | Completion tokens | Token share | Request time share | Providers (requests) |
 |---|---|---|---|---|---|
-| dedup | 4012 | 897 | 7.4% | 19.9% | ollama: 3 |
-| row | 51632 | 2751 | 82.1% | 57.7% | ollama: 51 |
-| amount | 5798 | 1122 | 10.5% | 22.4% | ollama: 10 |
+| dedup | 4012 | 869 | 7.5% | 18.8% | ollama: 3 |
+| row | 50651 | 2740 | 81.9% | 57.3% | ollama: 50 |
+| amount | 5798 | 1116 | 10.6% | 23.9% | ollama: 10 |
 
-Most request time: **row** (57.7%). Most tokens: **row** (82.1%).
+Most request time: **row** (57.3%). Most tokens: **row** (81.9%).
 
 These shares measure cost, not quality: to see whether a stage earns its place, remove or swap it and rerun on the same seed. Request time sums model calls, failed ones included; it is not wall-clock time. Providers come from Otari's response headers; a failed request has none and shows as unknown.
 
